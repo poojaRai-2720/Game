@@ -1,1 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17263d">
+<title>Moonlit Run — A Sky Adventure</title>
+<style>
+:root{
+  --night:#101c31;--blue:#557da8;--blue2:#9bb9d5;--cloud:#d9dce5;
+  --gold:#ffd18a;--pink:#f2a7b5;--ink:#17243a;--glass:rgba(14,25,44,.72);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f8f5f0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+ background:radial-gradient(ellipse at 18% 5%,#f4bd91 0,transparent 25%),radial-gradient(ellipse at 90% 30%,#547ca7 0,transparent 35%),linear-gradient(155deg,#182b45,#344f70 48%,#101b30);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffe2b5 1px,transparent 1.5px);background-size:83px 83px,137px 137px;background-position:0 0,40px 25px}
+header{position:relative;z-index:1;max-width:1050px;margin:auto;padding:22px 22px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:.08em;font-size:14px;color:#ffe0b2}.brand span{color:#fff;font-weight:500;letter-spacing:.02em}
+.pill{border:1px solid #ffffff35;background:#ffffff12;border-radius:99px;padding:8px 13px;font-size:12px;color:#e9edf4}
+main{position:relative;z-index:1;max-width:1050px;margin:auto;padding:12px 20px 34px}
+.intro{text-align:center;margin:8px auto 18px}.eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#ffd9a8}
+h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,66px);font-weight:500;line-height:1.03;margin:8px 0;color:#fff5e9;text-shadow:0 5px 25px #07132666}
+.intro p{color:#d9e2ee;margin:0 auto;max-width:520px;font-size:14px;line-height:1.6}
+.game-shell{max-width:850px;margin:22px auto 0;border:1px solid #ffffff3d;border-radius:24px;padding:12px;background:linear-gradient(145deg,#ffffff20,#ffffff08);box-shadow:0 24px 70px #07132670;backdrop-filter:blur(12px)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 5px 12px;flex-wrap:wrap}
+.stat{background:#0d1a2c99;border:1px solid #ffffff20;border-radius:13px;padding:8px 13px;min-width:90px}
+.stat small{display:block;color:#b9c9da;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.stat strong{font-size:17px;color:#fff0d9}
+#game{width:100%;display:block;aspect-ratio:16/9;border-radius:16px;background:#263d5a;touch-action:none}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:13px 0 2px}
+button{border:0;border-radius:99px;padding:11px 19px;font-weight:750;cursor:pointer;transition:.18s;font-size:13px}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.primary{background:linear-gradient(120deg,#ffd89b,#f5b7a0);color:#263149;box-shadow:0 5px 18px #f6bf8a35}
+.secondary{background:#ffffff16;color:#f7f1e8;border:1px solid #ffffff38}
+.help{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;color:#c8d4e2;font-size:12px;padding:10px 7px 0}
+.keys{color:#ffe0ad;font-weight:700}
+.mobile-controls{display:none;justify-content:center;gap:10px;margin-top:12px}
+.mobile-controls button{width:52px;height:48px;padding:0;border-radius:14px;background:#ffffff1c;color:white;border:1px solid #ffffff35;font-size:20px}
+footer{text-align:center;color:#b9c8d8;font-size:11px;padding:15px}
+.overlay{position:fixed;inset:0;z-index:5;background:#071326a8;display:grid;place-items:center;padding:20px}
+.modal{width:min(440px,100%);padding:30px 25px;text-align:center;border:1px solid #ffffff45;border-radius:24px;background:linear-gradient(145deg,#304d6b,#15263e);box-shadow:0 25px 80px #0008}
+.modal .moon{font-size:42px}.modal h2{font:500 34px Georgia,serif;margin:8px 0 10px;color:#ffdfb0}
+.modal p{color:#dce5ef;font-size:14px;line-height:1.65;margin:0 auto 20px}
+.hidden{display:none}
+@media(max-width:600px){header{padding:17px 16px}main{padding:8px 12px 24px}.game-shell{padding:8px;border-radius:18px}.stat{min-width:75px;padding:7px 9px}.stat strong{font-size:15px}.mobile-controls{display:flex}.help{justify-content:center;text-align:center}.intro p{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">✦ MOONLIT RUN <span>/ SKY ADVENTURE</span></div>
+  <div class="pill">A little escape into the stars</div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow">Find your own constellation</div>
+    <h1>Chase the starlight.</h1>
+    <p>Glide through a dreamy night sky, gather lost stars and dodge the wandering shadows. How far can you go?</p>
+  </section>
 
+  <section class="game-shell">
+    <div class="hud">
+      <div class="stat"><small>Stardust</small><strong id="score">0 / 12</strong></div>
+      <div class="stat"><small>Time</small><strong id="time">60s</strong></div>
+      <div class="stat"><small>Energy</small><strong id="lives">♥ ♥ ♥</strong></div>
+      <div class="stat"><small>Best run</small><strong id="best">0</strong></div>
+    </div>
+    <canvas id="game" width="900" height="506" aria-label="Moonlit Run game area"></canvas>
+    <div class="actions">
+      <button class="primary" id="startBtn">Start adventure ✦</button>
+      <button class="secondary" id="pauseBtn">Pause</button>
+      <button class="secondary" id="soundBtn">Sound: Off</button>
+    </div>
+    <div class="help">
+      <span>Move with <span class="keys">W A S D</span> or <span class="keys">← ↑ ↓ →</span></span>
+      <span>Collect 12 stars · Avoid shadow wisps</span>
+    </div>
+    <div class="mobile-controls" aria-label="Touch controls">
+      <button data-dir="up" aria-label="Move up">↑</button>
+      <button data-dir="left" aria-label="Move left">←</button>
+      <button data-dir="down" aria-label="Move down">↓</button>
+      <button data-dir="right" aria-label="Move right">→</button>
+    </div>
+  </section>
+  <footer>Made for curious minds and midnight dreamers ✧</footer>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="moon">☾ ✧</div>
+    <h2 id="modalTitle">Your sky is waiting</h2>
+    <p id="modalText">You are a little comet on a big adventure. Collect 12 glowing stars before the clock runs out. Watch out for the shadow wisps!</p>
+    <button class="primary" id="modalBtn">Let's fly ✦</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+  const $=id=>document.getElementById(id);
+  const W=canvas.width,H=canvas.height;
+  let running=false,paused=false,ended=false,score=0,lives=3,timeLeft=60,last=0,spawnClock=0;
+  let player={x:W/2,y:H*.72,r:15,speed:255,hit:0};
+  let stars=[],shadows=[],particles=[],bgStars=[];
+  let keys={},touch={},sound=false,audioCtx=null;
+  let best=Number(localStorage.getItem('moonlitBest')||0);
+  $('best').textContent=best;
+  for(let i=0;i<95;i++)bgStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.3,a:Math.random()*.65+.2,p:Math.random()*6});
+
+  function randomStar(){return {x:35+Math.random()*(W-70),y:35+Math.random()*(H-70),r:8+Math.random()*3,spin:Math.random()*6,glow:0};}
+  function addShadow(){shadows.push({x:Math.random()*(W-60)+30,y:-25,r:13+Math.random()*8,v:75+Math.random()*65,phase:Math.random()*7});}
+  function reset(){
+    score=0;lives=3;timeLeft=60;spawnClock=0;player={x:W/2,y:H*.72,r:15,speed:255,hit:0};
+    stars=[];shadows=[];particles=[];for(let i=0;i<5;i++)stars.push(randomStar());
+    for(let i=0;i<3;i++)addShadow();updateHud();ended=false;paused=false;
+  }
+  function updateHud(){
+    $('score').textContent=score+' / 12';$('time').textContent=Math.ceil(timeLeft)+'s';
+    $('lives').textContent='♥ '.repeat(lives).trim()||'—';
+  }
+  function showModal(title,text,button){
+    $('modalTitle').textContent=title;$('modalText').textContent=text;$('modalBtn').textContent=button;
+    $('overlay').classList.remove('hidden');
+  }
+  function hideModal(){$('overlay').classList.add('hidden');}
+  function playTone(freq=660,duration=.09){
+    if(!sound)return;
+    try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration);}catch(e){}
+  }
+  function burst(x,y,color='#ffdc9d'){
+    for(let i=0;i<13;i++){let a=Math.random()*Math.PI*2,s=30+Math.random()*140;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,max:.55,color});}
+  }
+  function start(){
+    reset();running=true;last=performance.now();hideModal();$('startBtn').textContent='Restart adventure';requestAnimationFrame(loop);
+  }
+  function end(win){
+    running=false;ended=true;
+    if(score>best){best=score;localStorage.setItem('moonlitBest',best);$('best').textContent=best;}
+    showModal(win?'You found your light!':'The night can wait…',win?'Beautiful flying! You gathered all 12 stars and lit up the sky. Play again and beat your best run.':'Your adventure ended. Every star you collected counts — give it another try and beat your best score.', 'Play again ✦');
+  }
+  function togglePause(){
+    if(!running)return;
+    paused=!paused;
+    if(paused){running=false;showModal('Taking a starlight break','Your comet is safe. Take a breath, then jump back into the sky.','Resume ✦');$('modalBtn').onclick=()=>{hideModal();paused=false;running=true;last=performance.now();requestAnimationFrame(loop);};}
+  }
+  function drawBackground(t){
+    let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#526f91');g.addColorStop(.48,'#293f60');g.addColorStop(1,'#111e34');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    let glow=ctx.createRadialGradient(W*.72,H*.15,5,W*.72,H*.15,330);glow.addColorStop(0,'#f4c18b55');glow.addColorStop(1,'#f4c18b00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+    bgStars.forEach(s=>{ctx.globalAlpha=s.a*(.7+.3*Math.sin(t*.001+s.p));ctx.fillStyle='#fff3d9';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+    // Soft, layered cloud banks
+    for(let j=0;j<5;j++){
+      let y=H*.15+j*105,offset=Math.sin(t*.00025+j)*25;
+      ctx.fillStyle=j%2?'#9baec455':'#d3c4c055';
+      for(let i=0;i<7;i++){let x=i*155-35+offset;ctx.beginPath();ctx.ellipse(x,y+Math.sin(i+j)*9,95,24+((i+j)%3)*8,0,0,Math.PI*2);ctx.fill();}
+    }
+    // Crescent moon
+    ctx.save();ctx.shadowColor='#ffe2a2';ctx.shadowBlur=25;ctx.fillStyle='#ffe0a4';ctx.beginPath();ctx.arc(W-100,75,30,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(W-85,64,28,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function drawStar(x,y,r,rot=0){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.shadowColor='#ffe3a6';ctx.shadowBlur=20;ctx.fillStyle='#ffe3a6';ctx.beginPath();
+    for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+  function drawPlayer(t){
+    ctx.save();ctx.translate(player.x,player.y);ctx.shadowColor='#a9d9ff';ctx.shadowBlur=25;
+    let grad=ctx.createRadialGradient(-5,-7,2,0,0,22);grad.addColorStop(0,'#fff');grad.addColorStop(.45,'#b9e5ff');grad.addColorStop(1,'#7399d2');
+    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,player.r,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#283d5c';ctx.beginPath();ctx.arc(-5,-2,2,0,Math.PI*2);ctx.arc(5,-2,2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#283d5c';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,1,4,.15,Math.PI-.15);ctx.stroke();
+    ctx.fillStyle='#ffb9b4';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(-9,4,3,0,Math.PI*2);ctx.arc(9,4,3,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;ctx.restore();
+  }
+  function draw(){
+    let t=performance.now();drawBackground(t);
+    stars.forEach(s=>{drawStar(s.x,s.y,s.r,Math.sin(t*.002+s.spin)*.25);});
+    shadows.forEach(s=>{
+      ctx.save();ctx.shadowColor='#111827';ctx.shadowBlur=18;ctx.fillStyle='#17243a';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#f3b2a6';ctx.beginPath();ctx.arc(s.x-5,s.y-2,2,0,Math.PI*2);ctx.arc(s.x+5,s.y-2,2,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#e8c2bb';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(s.x,s.y+1,4,.2,Math.PI-.2);ctx.stroke();ctx.restore();
+    });
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+    drawPlayer(t);
+    ctx.fillStyle='#ffffff99';ctx.font='12px system-ui';ctx.fillText('✧ THE CLOUDWAY ✧',18,H-17);
+  }
+  function update(dt){
+    timeLeft-=dt;if(timeLeft<=0){timeLeft=0;updateHud();end(false);return;}
+    let dx=(keys.ArrowRight||keys.d||touch.right?1:0)-(keys.ArrowLeft||keys.a||touch.left?1:0);
+    let dy=(keys.ArrowDown||keys.s||touch.down?1:0)-(keys.ArrowUp||keys.w||touch.up?1:0);
+    let len=Math.hypot(dx,dy)||1;player.x+=dx/len*player.speed*dt;player.y+=dy/len*player.speed*dt;
+    player.x=Math.max(player.r,Math.min(W-player.r,player.x));player.y=Math.max(player.r,Math.min(H-player.r,player.y));
+    player.hit=Math.max(0,player.hit-dt);
+    stars.forEach((s,i)=>{if(Math.hypot(player.x-s.x,player.y-s.y)<player.r+s.r+3){burst(s.x,s.y);stars.splice(i,1);score++;playTone(740,.12);if(score>=12){updateHud();end(true);return;}stars.push(randomStar());}});
+    shadows.forEach((s,i)=>{s.y+=s.v*dt;s.x+=Math.sin(performance.now()*.0015+s.phase)*35*dt;
+      if(Math.hypot(player.x-s.x,player.y-s.y)<player.r+s.r&&player.hit<=0){lives--;player.hit=1.2;burst(player.x,player.y,'#f2a7b5');playTone(180,.2);shadows.splice(i,1);if(lives<=0){updateHud();end(false);return;}}
+      if(s.y>H+30)shadows.splice(i,1);
+    });
+    spawnClock+=dt;if(spawnClock>2.3){addShadow();spawnClock=0;}
+    particles.forEach((p,i)=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);});
+    updateHud();
+  }
+  function loop(now){
+    if(!running)return;let dt=Math.min((now-last)/1000,.035);last=now;
+    if(!paused)update(dt);draw();if(running)requestAnimationFrame(loop);
+  }
+  $('startBtn').onclick=start;$('modalBtn').onclick=start;$('pauseBtn').onclick=togglePause;
+  $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent='Sound: '+(sound?'On':'Off');if(sound)playTone(520);};
+  window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[k]=true;});
+  window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+  document.querySelectorAll('[data-dir]').forEach(b=>{
+    const d=b.dataset.dir;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();touch[d]=true;b.setPointerCapture(e.pointerId);});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>touch[d]=false));
+  });
+  reset();draw();
+})();
+</script>
+</body>
+  </html>
